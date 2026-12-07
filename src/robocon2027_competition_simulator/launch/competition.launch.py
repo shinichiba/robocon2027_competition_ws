@@ -86,6 +86,18 @@ def make_robot(ns, x, y, yaw, color, package_share):
         output='screen',
     )
 
+    # Bridge the Gazebo camera image to ROS 2 (Gazebo -> ROS).
+    # The topic matches the <topic> configured in the camera sensor in Xacro.
+    camera_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name=f'{ns}_camera_bridge',
+        arguments=[
+            f'/{ns}/camera/image@sensor_msgs/msg/Image[gz.msgs.Image'
+        ],
+        output='screen',
+    )
+    
     spawners = []
     for controller in CONTROLLERS:
         spawners.append(Node(
@@ -165,6 +177,7 @@ def make_robot(ns, x, y, yaw, color, package_share):
         'state_publisher': state_publisher,
         'spawn': spawn,
         'scan_bridge': scan_bridge,
+        'camera_bridge': camera_bridge,
         'spawners': spawners,
         'slam': slam,
         'slam_manager': slam_lifecycle_manager,
@@ -566,6 +579,7 @@ def generate_launch_description():
         # Spawn the entity first. Only after ros_gz_sim/create exits
         # successfully do we start the sensor bridge and first controller.
         def after_spawn(event, context, scan_bridge=robot['scan_bridge'],
+                        camera_bridge=robot['camera_bridge'],
                         first_spawner=spawners[0], robot_name=ns):
             if event.returncode != 0:
                 return [LogError(
@@ -574,6 +588,7 @@ def generate_launch_description():
                 )]
             return [
                 scan_bridge,
+                camera_bridge,
                 TimerAction(period=1.0, actions=[first_spawner]),
             ]
 
@@ -650,6 +665,8 @@ def generate_launch_description():
                               description='Cube color: blue/red/green/yellow/orange/white/black or r,g,b[,a]'),
         DeclareLaunchArgument('cube_start_delay', default_value='5.0',
                               description='Seconds to wait after launch actions before spawning cubes'),
+        DeclareLaunchArgument('homework', default_value='false',
+                              description='Simple gazebo simulation for doing home work Autonomous car course HUST'),
         set_env_action,
         gazebo,
         clock_bridge,

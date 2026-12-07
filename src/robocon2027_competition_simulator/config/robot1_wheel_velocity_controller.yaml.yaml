@@ -1,0 +1,14 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    wheel_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+wheel_velocity_controller:
+  ros__parameters:
+    joints:
+      - robot1/left_front_wheel_joint
+      - robot1/left_rear_wheel_joint
+      - robot1/right_front_wheel_joint
+      - robot1/right_rear_wheel_joint
