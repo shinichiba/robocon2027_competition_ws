@@ -221,7 +221,8 @@ def make_cube_grid(context):
     nz = int(LaunchConfiguration('cube_count_z').perform(context))
     size = float(LaunchConfiguration('cube_size').perform(context))
     size_sky = float(LaunchConfiguration('cube_sky_block_size').perform(context))
-    gap = float(LaunchConfiguration('cube_gap').perform(context))
+    gap_x = float(LaunchConfiguration('cube_gap_x').perform(context))
+    gap_y = float(LaunchConfiguration('cube_gap_y').perform(context))
     origin_x = float(LaunchConfiguration('cube_origin_x').perform(context))
     origin_y = float(LaunchConfiguration('cube_origin_y').perform(context))
     origin_red_x = float(LaunchConfiguration('cube_red_origin_x').perform(context))
@@ -231,9 +232,20 @@ def make_cube_grid(context):
     color_yellow = _color_to_rgba('yellow')
     delay = float(LaunchConfiguration('cube_start_delay').perform(context))
 
-    if min(nx, ny, nz) < 1 or size <= 0.0 or gap < 0.0 or delay < 0.0:
-        raise ValueError('Cube counts and size must be positive; gap/delay cannot be negative.')
-
+    if (
+        min(nx, ny, nz) < 1
+        or size <= 0.0
+        or size_sky <= 0.0
+        or gap_x < 0.0
+        or gap_y < 0.0
+        or delay < 0.0
+    ):
+        raise ValueError(
+            'Cube counts and sizes must be positive; '
+            'gaps and delay cannot be negative.'
+        )
+    
+    
     rgba = ' '.join(f'{v:1.0f}' for v in color)
     rgba_red = ' '.join(f'{v:1.0f}' for v in color_red) 
     rgba_yellow = ' '.join(f'{v:1.0f}' for v in color_yellow) 
@@ -244,8 +256,8 @@ def make_cube_grid(context):
             for ix in range(nx):
                 index += 1
                 name = f'cube_blue_{index:02d}'
-                x = origin_x + ix * (size + gap)
-                y = origin_y + iy * (size + gap)
+                x = origin_x + ix * (size + gap_x)
+                y = origin_y + iy * (size + gap_y)
                 z = (iz + 0.5) * size
                 sdf = f"""<?xml version="1.0"?>
 <sdf version="1.9">
@@ -298,8 +310,8 @@ def make_cube_grid(context):
             for ix in range(nx):
                 index += 1
                 name = f'cube_red_{index:02d}'
-                x = origin_red_x + ix * (size + gap)
-                y = origin_red_y + iy * (size + gap)
+                x = origin_red_x + ix * (size + gap_x)
+                y = origin_red_y + iy * (size + gap_y)
                 z = (iz + 0.5) * size
                 sdf = f"""<?xml version="1.0"?>
 <sdf version="1.9">
@@ -346,8 +358,8 @@ def make_cube_grid(context):
                     output='screen',
                 ))
 
-    footprint_x = nx * size + max(0, nx - 1) * gap
-    footprint_y = ny * size + max(0, ny - 1) * gap
+    footprint_x = nx * size + max(0, nx - 1) * gap_x
+    footprint_y = ny * size + max(0, ny - 1) * gap_y
     footprint_z = nz * size
     print(
         f'[cube_grid] Spawning {index} cubes; footprint '
@@ -365,8 +377,8 @@ def make_cube_grid(context):
             for ix in range(sky_nx):
                 index += 1
                 name = f'cube_sky_{index:02d}'
-                x = -0.6 + ix * (size_sky + sky_gap)
-                y = -4.6 + iy * (size_sky + sky_gap)
+                x = -0.4 + ix * (size_sky + sky_gap)
+                y = -4.65 + iy * (size_sky + sky_gap)
                 z = (iz + 0.5) * size_sky
                 sdf = f"""<?xml version="1.0"?>
 <sdf version="1.9">
@@ -413,8 +425,8 @@ def make_cube_grid(context):
                     output='screen',
                 ))
 
-    footprint_x = nx * size + max(0, nx - 1) * gap
-    footprint_y = ny * size + max(0, ny - 1) * gap
+    footprint_x = nx * size + max(0, nx - 1) * sky_gap
+    footprint_y = ny * size + max(0, ny - 1) * sky_gap
     footprint_z = nz * size
     print(
         f'[cube_grid] Spawning {index} cubes; footprint '
@@ -641,26 +653,28 @@ def generate_launch_description():
             'robot2_color', default_value='blue',
             description='Robot 2 body color',
         ),
-        DeclareLaunchArgument('cube_count_x', default_value='2',
+        DeclareLaunchArgument('cube_count_x', default_value='5',
                               description='Number of cubes along X'),
-        DeclareLaunchArgument('cube_count_y', default_value='1',
+        DeclareLaunchArgument('cube_count_y', default_value='2',
                               description='Number of cubes along Y'),
         DeclareLaunchArgument('cube_count_z', default_value='2',
                               description='Number of cube layers along Z'),
-        DeclareLaunchArgument('cube_origin_x', default_value='3.0',
+        DeclareLaunchArgument('cube_origin_x', default_value='3.675',
                               description='X center of the first bottom cube (m)'),
-        DeclareLaunchArgument('cube_origin_y', default_value='4.5',
+        DeclareLaunchArgument('cube_origin_y', default_value='4.675',
                               description='Y center of the first bottom cube (m)'),
-        DeclareLaunchArgument('cube_red_origin_x', default_value='-4.9',
+        DeclareLaunchArgument('cube_red_origin_x', default_value='-5.325',
                               description='X center of the first bottom cube (m)'),
-        DeclareLaunchArgument('cube_red_origin_y', default_value='4.5',
+        DeclareLaunchArgument('cube_red_origin_y', default_value='4.675',
                               description='Y center of the first bottom cube (m)'),
         DeclareLaunchArgument('cube_size', default_value='0.35',
                               description='Cube edge length (m)'),
         DeclareLaunchArgument('cube_sky_block_size', default_value='0.20',
                               description='cube_sky_block_size edge length (m)'),                    
-        DeclareLaunchArgument('cube_gap', default_value='0.10',
-                              description='Gap between neighboring cubes (m)'),     
+        DeclareLaunchArgument('cube_gap_x', default_value='0.06',
+                              description='Gap between neighboring cubes (m) along x axia'),  
+        DeclareLaunchArgument('cube_gap_y', default_value='0.15',
+                              description='Gap between neighboring cubes (m) along y axis'),                          
         DeclareLaunchArgument('cube_color', default_value='blue',
                               description='Cube color: blue/red/green/yellow/orange/white/black or r,g,b[,a]'),
         DeclareLaunchArgument('cube_start_delay', default_value='5.0',
