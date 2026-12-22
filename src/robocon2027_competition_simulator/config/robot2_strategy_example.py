@@ -1,5 +1,5 @@
-# Same interface as robot1, with namespace /robot2:
-# Navigation action: /robot2/navigate_to_pose
-# Lift command: /robot2/lift_position_controller/commands
-# Gripper command: /robot2/gripper_position_controller/commands
-# Score report: /competition/robot2/placed_block
+# Same interface as robot_BR_red, with namespace /robot_BR_blue:
+# Navigation action: /robot_BR_blue/navigate_to_pose
+# Lift command: /robot_BR_blue/lift_position_controller/commands
+# Gripper command: /robot_BR_blue/gripper_position_controller/commands
+# Score report: /competition/robot_BR_blue/placed_block

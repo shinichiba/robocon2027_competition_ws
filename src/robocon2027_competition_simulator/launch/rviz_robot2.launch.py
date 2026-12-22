@@ -11,21 +11,21 @@ from launch_ros.actions import Node
 def generate_launch_description():
     package_share = get_package_share_directory('robocon2027_competition_simulator')
     default_rviz_config = os.path.join(
-        package_share, 'rviz', 'robot2_slam.rviz'
+        package_share, 'rviz', 'robot_BR_blue_slam.rviz'
     )
 
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
-        name='rviz2_robot2',
+        name='rviz2_robot_BR_blue',
         output='screen',
         arguments=['-d', LaunchConfiguration('rviz_config')],
         parameters=[
         {'use_sim_time': True}
         ],
         remappings=[
-            ('/tf', '/robot2/tf'),
-            ('/tf_static', '/robot2/tf_static'),
+            ('/tf', '/robot_BR_blue/tf'),
+            ('/tf_static', '/robot_BR_blue/tf_static'),
         ],
     )
 

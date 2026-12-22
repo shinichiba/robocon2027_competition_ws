@@ -45,19 +45,19 @@ class RobotTeleop(Node):
         # Publishers
         self.cmd_vel_pub = self.create_publisher(
             TwistStamped,
-            '/robot2/diff_drive_controller/cmd_vel',
+            '/robot_BR_blue/diff_drive_controller/cmd_vel',
             10
         )
 
         self.lift_pub = self.create_publisher(
             Float64MultiArray,
-            '/robot2/lift_position_controller/commands',
+            '/robot_BR_blue/lift_position_controller/commands',
             10
         )
 
         self.gripper_pub = self.create_publisher(
             Float64MultiArray,
-            '/robot2/gripper_position_controller/commands',
+            '/robot_BR_blue/gripper_position_controller/commands',
             10
         )
 

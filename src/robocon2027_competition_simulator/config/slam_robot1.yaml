@@ -8,12 +8,12 @@
     mode: mapping
 
     # TF frames
-    map_frame: robot1/map
-    odom_frame: robot1/odom
-    base_frame: robot1/base_footprint
+    map_frame: robot_BR_red/map
+    odom_frame: robot_BR_red/odom
+    base_frame: robot_BR_red/base_footprint
 
     # LiDAR
-    scan_topic: /robot1/scan
+    scan_topic: /robot_BR_red/scan
     min_laser_range: 0.0567
     max_laser_range: 11.5
 

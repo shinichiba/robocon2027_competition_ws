@@ -1,0 +1,72 @@
+/**:
+  controller_manager:
+    ros__parameters:
+      update_rate: 100
+      use_sim_time: true
+
+  joint_state_broadcaster:
+    ros__parameters:
+      type: joint_state_broadcaster/JointStateBroadcaster
+      
+  wheel_velocity_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints:
+        - robot_TR_blue/left_front_wheel_joint
+        - robot_TR_blue/left_rear_wheel_joint
+        - robot_TR_blue/right_front_wheel_joint
+        - robot_TR_blue/right_rear_wheel_joint
+      interface_name: velocity
+  diff_drive_controller:
+    ros__parameters:
+      type: diff_drive_controller/DiffDriveController
+      left_wheel_names: [robot_TR_blue/left_front_wheel_joint, robot_TR_blue/left_rear_wheel_joint]
+      right_wheel_names: [robot_TR_blue/right_front_wheel_joint, robot_TR_blue/right_rear_wheel_joint]
+      wheel_separation: 0.825
+      wheel_radius: 0.075
+      position_feedback: true
+      open_loop: false
+      use_stamped_vel: true
+      cmd_vel_timeout: 1.0
+      publish_rate: 50.0
+      odom_frame_id: odom
+      base_frame_id: base_footprint
+      tf_frame_prefix_enable: true
+      tf_frame_prefix: ""
+      enable_odom_tf: false
+      linear.x.max_acceleration: 5.0
+      linear.x.max_deceleration: -7.0
+      angular.z.max_acceleration: 8.0
+      angular.z.max_deceleration: -10.0
+
+  lift_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_blue/lift_joint]
+      interface_name: position
+
+  gripper_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_blue/left_finger_joint, robot_TR_blue/right_finger_joint]
+      interface_name: position
+
+  slide_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_blue/slide_joint]
+      interface_name: position
+
+  wrist_roll_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_blue/wrist_roll_joint]
+      interface_name: position
+
+  wrist_pitch_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_blue/wrist_pitch_joint]
+      interface_name: position
+
+

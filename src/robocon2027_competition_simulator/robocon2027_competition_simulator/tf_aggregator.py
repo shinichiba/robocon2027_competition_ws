@@ -4,10 +4,10 @@
 Visualization-only aggregator for two independent ROS 2 TF trees.
 
 Input topics:
-  /robot1/tf
-  /robot2/tf
-  /robot1/tf_static
-  /robot2/tf_static
+  /robot_BR_red/tf
+  /robot_BR_blue/tf
+  /robot_BR_red/tf_static
+  /robot_BR_blue/tf_static
 
 Output topics:
   /tf_viz
@@ -17,8 +17,8 @@ The node never publishes to /tf or /tf_static. Nav2 and SLAM keep
 using their original per-robot TF topics.
 
 It also adds visualization-only anchors:
-  viz_world -> robot1/map
-  viz_world -> robot2/map
+  viz_world -> robot_BR_red/map
+  viz_world -> robot_BR_blue/map
 
 These anchors let RViz use one Fixed Frame and display both robots.
 The configured map origins are assumed to coincide with the robots'
@@ -68,7 +68,7 @@ class TfAggregator(Node):
         self.tf_static_transforms = {}
         self.odom_subscriptions = []
 
-        for robot_ns in ('robot1', 'robot2'):
+        for robot_ns in ('robot_BR_red', 'robot_BR_blue'):
             self.odom_subscriptions.append(
                 self.create_subscription(
                     TFMessage,
@@ -90,16 +90,16 @@ class TfAggregator(Node):
         # visualization copy. Nav2 never subscribes to these transforms.
         self.visualization_anchors = [
             self.make_anchor(
-                'robot1/map',
-                self.get_parameter_value('robot1_map_x', -4.7),
-                self.get_parameter_value('robot1_map_y', -4.7),
-                self.get_parameter_value('robot1_map_yaw', 0.785398)
+                'robot_BR_red/map',
+                self.get_parameter_value('robot_BR_red_map_x', -4.7),
+                self.get_parameter_value('robot_BR_red_map_y', -4.7),
+                self.get_parameter_value('robot_BR_red_map_yaw', 0.785398)
             ),
             self.make_anchor(
-                'robot2/map',
-                self.get_parameter_value('robot2_map_x', 4.7),
-                self.get_parameter_value('robot2_map_y', 4.7),
-                self.get_parameter_value('robot2_map_yaw', -2.35619)
+                'robot_BR_blue/map',
+                self.get_parameter_value('robot_BR_blue_map_x', 4.7),
+                self.get_parameter_value('robot_BR_blue_map_y', 4.7),
+                self.get_parameter_value('robot_BR_blue_map_yaw', -2.35619)
             ),
         ]
 
@@ -107,8 +107,8 @@ class TfAggregator(Node):
 
         self.get_logger().info(
             'TF visualization aggregator ready. '
-            'Inputs: /robot1/tf, /robot2/tf, '
-            '/robot1/tf_static, /robot2/tf_static. '
+            'Inputs: /robot_BR_red/tf, /robot_BR_blue/tf, '
+            '/robot_BR_red/tf_static, /robot_BR_blue/tf_static. '
             'Outputs: /tf_viz, /tf_static_viz. '
             'RViz Fixed Frame: viz_world.'
         )

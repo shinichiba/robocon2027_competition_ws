@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Staged launch for a two-robot Gazebo / ROS 2 Lyrical competition."""
+"""Staged launch for a four-robot Gazebo / ROS 2 Lyrical competition."""
 
 import os
 
@@ -20,6 +20,7 @@ from launch.event_handlers import OnProcessExit, OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 CONTROLLERS = (
@@ -27,25 +28,31 @@ CONTROLLERS = (
     'diff_drive_controller',
     'lift_position_controller',
     'gripper_position_controller',
+    'slide_position_controller',
+    'wrist_roll_position_controller',
+    'wrist_pitch_position_controller',
 )
 
 
 def make_robot(ns, x, y, yaw, color, package_share):
     """Create one robot's nodes. Controller spawners are launched sequentially."""
     xacro_file = os.path.join(
-        package_share, 'urdf', 'competition_robot.urdf.xacro'
+        # package_share, 'urdf', 'competition_robot_BR_blue.urdf.xacro'
+        package_share, 'urdf', f'competition_{ns}.urdf.xacro'
     )
     controller_file = os.path.join(
-        package_share, 'config', f'controllers_{ns}.yaml'
+        package_share, 'config',f'controllers_{ns}.yaml'
     )
 
-    robot_description = Command([
+    robot_description = ParameterValue(
+        Command([
         'xacro ', xacro_file,
         ' prefix:=', ns, '/',
         ' robot_ns:=', ns,
         ' robot_color:=', color,
-    ])
-
+        ]),
+        value_type=str
+    )
     state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -220,6 +227,7 @@ def make_cube_grid(context):
     ny = int(LaunchConfiguration('cube_count_y').perform(context))
     nz = int(LaunchConfiguration('cube_count_z').perform(context))
     size = float(LaunchConfiguration('cube_size').perform(context))
+    size_mustika = float(LaunchConfiguration('mustika_size').perform(context))
     size_sky = float(LaunchConfiguration('cube_sky_block_size').perform(context))
     gap_x = float(LaunchConfiguration('cube_gap_x').perform(context))
     gap_y = float(LaunchConfiguration('cube_gap_y').perform(context))
@@ -366,21 +374,49 @@ def make_cube_grid(context):
         f'{footprint_x:.2f} x {footprint_y:.2f} x {footprint_z:.2f} m; '
         f'first cube center=({origin_x:.2f}, {origin_y:.2f}).'
     )
-    # Spawn skyblock
-    index = 0 
-    sky_nx = int(3)
-    sky_ny = int(3)
-    sky_nz = int(1)
-    sky_gap = float(0.2)
-    for iz in range(sky_nz):
-        for iy in range(sky_ny):
-            for ix in range(sky_nx):
-                index += 1
-                name = f'cube_sky_{index:02d}'
-                x = -0.4 + ix * (size_sky + sky_gap)
-                y = -4.65 + iy * (size_sky + sky_gap)
-                z = (iz + 0.5) * size_sky
-                sdf = f"""<?xml version="1.0"?>
+
+      # Spawn 12 skyblocks theo bo cuc 5x5 trong hinh (bo trong o giua).
+    # vertical = trai/phai (chia theo truc X); horizontal = tren/duoi (chia theo truc Y).
+    sky_pattern = [
+        (0, 0, 'horizontal', 'red'),
+        (2, 0, 'vertical',   'blue'),
+        (4, 0, 'horizontal', 'blue'),
+        (1, 1, 'vertical',   'red'),
+        (3, 1, 'vertical',   'red'),
+        (0, 2, 'horizontal', 'blue'),
+        (4, 2, 'horizontal', 'red'),
+        (1, 3, 'vertical',   'blue'),
+        (3, 3, 'vertical',   'blue'),
+        (0, 4, 'horizontal', 'red'),
+        (2, 4, 'vertical',   'red'),
+        (4, 4, 'horizontal', 'blue'),
+    ]
+
+    sky_gap = 0.2
+    sky_origin_x = -0.4
+    sky_origin_y = -4.65
+    index = 0
+
+    for col, row, split_direction, first_color in sky_pattern:
+        index += 1
+        name = f'cube_sky_{index:02d}'
+        x = sky_origin_x + col * size_sky 
+        y = sky_origin_y + row * size_sky
+        z = 0.5 * size_sky
+
+        first_rgba = rgba_red if first_color == 'red' else rgba
+        second_rgba = rgba if first_color == 'red' else rgba_red
+
+        if split_direction == 'vertical':
+            first_pose = f'{-size_sky / 4:.4f} 0 0 0 0 0'
+            second_pose = f'{size_sky / 4:.4f} 0 0 0 0 0'
+            half_size = f'{size_sky / 2:.4f} {size_sky:.4f} {size_sky:.4f}'
+        else:
+            first_pose = f'0 {size_sky / 4:.4f} 0 0 0 0'
+            second_pose = f'0 {-size_sky / 4:.4f} 0 0 0 0'
+            half_size = f'{size_sky:.4f} {size_sky / 2:.4f} {size_sky:.4f}'
+
+        sdf = f'''<?xml version="1.0"?>
 <sdf version="1.9">
   <model name="{name}">
     <static>false</static>
@@ -389,7 +425,7 @@ def make_cube_grid(context):
       <inertial>
         <mass>0.22</mass>
         <inertia>
-          <ixx>0.01225</ixx><iyy>0.01225</iyy><izz>0.01225</izz>
+          <ixx>0.00147</ixx><iyy>0.00147</iyy><izz>0.00147</izz>
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
         </inertia>
       </inertial>
@@ -397,42 +433,91 @@ def make_cube_grid(context):
         <geometry><box><size>{size_sky:.4f} {size_sky:.4f} {size_sky:.4f}</size></box></geometry>
         <surface><friction><ode><mu>10.1</mu><mu2>10.1</mu2></ode></friction></surface>
       </collision>
+      <visual name="visual_first_half">
+        <pose>{first_pose}</pose>
+        <geometry><box><size>{half_size}</size></box></geometry>
+        <material><ambient>{first_rgba}</ambient><diffuse>{first_rgba}</diffuse></material>
+      </visual>
+      <visual name="visual_second_half">
+        <pose>{second_pose}</pose>
+        <geometry><box><size>{half_size}</size></box></geometry>
+        <material><ambient>{second_rgba}</ambient><diffuse>{second_rgba}</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>
+'''
+        spawns.append(Node(
+            package='ros_gz_sim',
+            executable='create',
+            name=f'spawn_{name}',
+            arguments=[
+                '-string', sdf,
+                '-name', name,
+                '-x', f'{x:.4f}',
+                '-y', f'{y:.4f}',
+                '-z', f'{z:.4f}',
+                '-R', '0',
+                '-P', '0',
+                '-Y', '0',
+            ],
+            output='screen',
+        ))
+
+    print(
+        f'[cube_grid] Spawning {index} two-color skyblocks; '
+        f'cube size={size_sky:.2f} m; grid spacing={size_sky + sky_gap:.2f} m.'
+    )
+    # Spawn Mustika
+    index = 1 
+    name = f'mustika_{index:02d}'          
+    x = 0.0
+    y = 4.250
+    z = 0.61
+    sdf = f"""<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="{name}">
+    <static>false</static>
+    <pose>{x:.4f} {y:.4f} {z:.4f} 0 0 0</pose>
+    <link name="cube">
+      <inertial>
+        <mass>0.27</mass>
+        <inertia>
+          <ixx>0.01225</ixx><iyy>0.01225</iyy><izz>0.01225</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><sphere><radius>{size_mustika / 2:.4f}</radius></sphere></geometry>
+        <surface><friction><ode><mu>10.1</mu><mu2>10.1</mu2></ode></friction></surface>
+      </collision>
       <visual name="visual">
-        <geometry><box><size>{size_sky:.4f} {size_sky:.4f} {size_sky:.4f}</size></box></geometry>
+        <geometry><sphere><radius>{size_mustika / 2:.4f}</radius></sphere></geometry>
         <material><ambient>{rgba_yellow}</ambient><diffuse>{rgba_yellow}</diffuse></material>
       </visual>
     </link>
   </model>
 </sdf>
 """
-                # ros_gz_sim create may override the <pose> in the SDF
-                # string with its default spawn pose (0, 0, 0). Pass the
-                # calculated world pose explicitly for every cube.
-                spawns.append(Node(
-                    package='ros_gz_sim',
-                    executable='create',
-                    name=f'spawn_{name}',
-                    arguments=[
-                        '-string', sdf,
-                        '-name', name,
-                        '-x', f'{x:.4f}',
-                        '-y', f'{y:.4f}',
-                        '-z', f'{z:.4f}',
-                        '-R', '0',
-                        '-P', '0',
-                        '-Y', '0',
-                    ],
-                    output='screen',
-                ))
-
-    footprint_x = nx * size + max(0, nx - 1) * sky_gap
-    footprint_y = ny * size + max(0, ny - 1) * sky_gap
-    footprint_z = nz * size
-    print(
-        f'[cube_grid] Spawning {index} cubes; footprint '
-        f'{footprint_x:.2f} x {footprint_y:.2f} x {footprint_z:.2f} m; '
-        f'first cube center=({origin_x:.2f}, {origin_y:.2f}).'
-    )
+    # ros_gz_sim create may override the <pose> in the SDF
+    # string with its default spawn pose (0, 0, 0). Pass the
+    # calculated world pose explicitly for every cube.
+    spawns.append(Node(
+        package='ros_gz_sim',
+        executable='create',
+        name=f'spawn_{name}',
+        arguments=[
+            '-string', sdf,
+            '-name', name,
+            '-x', f'{x:.4f}',
+            '-y', f'{y:.4f}',
+            '-z', f'{z:.4f}',
+            '-R', '0',
+            '-P', '0',
+            '-Y', '0',
+        ],
+        output='screen',
+    ))
     # Stagger create requests so Gazebo receives them one at a time.
     return [TimerAction(
         period=delay,
@@ -468,15 +553,26 @@ def generate_launch_description():
         value=full_gz_path
     )
     
-    robot1 = make_robot(
-        'robot1', -5.0, -5.0, 0.0,
-        LaunchConfiguration('robot1_color'), package_share,
+    robot_BR_red = make_robot(
+        'robot_BR_red', -4.35, -5.15, 0.0,
+        LaunchConfiguration('robot_red_color'), package_share,
     )
-    robot2 = make_robot(
-        'robot2', 4.5, -5.0, 0.0,
-        LaunchConfiguration('robot2_color'), package_share,
+    robot_BR_blue = make_robot(
+        'robot_BR_blue', 4.35, -5.15, 0.0,
+        LaunchConfiguration('robot_blue_color'), package_share,
     )
-
+    robot_TR_red = make_robot(
+        'robot_TR_red', -5.15, -5.15, 0.0,
+        LaunchConfiguration('robot_red_color'), package_share,
+    )
+    robot_TR_blue = make_robot(
+        'robot_TR_blue', 5.15, -5.15, 0.0,
+        LaunchConfiguration('robot_blue_color'), package_share,
+    )
+    
+    # All four robots share the same staged startup procedure.
+    robots = (robot_BR_red, robot_BR_blue, robot_TR_red, robot_TR_blue)
+    # robots = (robot_BR_red, robot_BR_blue)
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('ros_gz_sim'),
@@ -530,12 +626,12 @@ def generate_launch_description():
             'use_sim_time': True,
             # Visualization-only anchors: map frames are placed at the
             # corresponding initial Gazebo spawn poses.
-            'robot1_map_x': -5.0,
-            'robot1_map_y': -5.0,
-            'robot1_map_yaw': 0.0,
-            'robot2_map_x': 4.5,
-            'robot2_map_y': -5.0,
-            'robot2_map_yaw': 0.0,
+            'robot_BR_red_map_x': -5.0,
+            'robot_BR_red_map_y': -5.0,
+            'robot_BR_red_map_yaw': 0.0,
+            'robot_BR_blue_map_x': 4.5,
+            'robot_BR_blue_map_y': -5.0,
+            'robot_BR_blue_map_yaw': 0.0,
         }]
     )
 
@@ -552,39 +648,37 @@ def generate_launch_description():
                 )]
 
             ready_robots.add(robot_name)
-            if len(ready_robots) < 2:
+            if len(ready_robots) < len(robots):
                 return [LogInfo(
                     msg=f'[{robot_name}] controllers ready; waiting for the other robot.'
                 )]
 
             actions = [
-                LogInfo(msg='Both robots are spawned and their controllers are active.'),
+                LogInfo(msg='All four robots are spawned and their controllers are active.'),
                 competition_manager,odom_tf_splitter,tf_aggregator,
             ]
                 # Start SLAM independently from Nav2
             if LaunchConfiguration('start_slam').perform(context).lower() == 'true':
                 actions.append(TimerAction(
-                period=2.0,
-                actions=[robot1['slam'], robot2['slam']]
+                    period=2.0,
+                    actions=[robot['slam'] for robot in robots],
                  ))
                 # Start lifecycle managers only after the SLAM processes exist.
                 actions.append(TimerAction(
-                period=5.0,
-                actions=[
-                robot1['slam_manager'], robot2['slam_manager']
-                ]
+                    period=5.0,
+                    actions=[robot['slam_manager'] for robot in robots],
                 ))
              # Start Nav2 only when requested
             if LaunchConfiguration('start_navigation').perform(context).lower() == 'true':
                 actions.append(TimerAction(
                 period=13.0,
-                actions=[robot1['nav2'], robot2['nav2']]
+                actions=[robot['nav2'] for robot in robots]
                 ))
             return actions
         return _on_exit
 
     event_handlers = []
-    for robot in (robot1, robot2):
+    for robot in robots:
         ns = robot['namespace']
         spawners = robot['spawners']
 
@@ -601,7 +695,7 @@ def generate_launch_description():
             return [
                 scan_bridge,
                 camera_bridge,
-                TimerAction(period=1.0, actions=[first_spawner]),
+                TimerAction(period=2.0, actions=[first_spawner]),
             ]
 
         event_handlers.append(RegisterEventHandler(OnProcessExit(
@@ -646,12 +740,12 @@ def generate_launch_description():
             description='Start SLAM Toolbox and Nav2 after both robots are ready',
         ),
         DeclareLaunchArgument(
-            'robot1_color', default_value='red',
-            description='Robot 1 body color',
+            'robot_red_color', default_value='red',
+            description='Robot red body color',
         ),
         DeclareLaunchArgument(
-            'robot2_color', default_value='blue',
-            description='Robot 2 body color',
+            'robot_blue_color', default_value='blue',
+            description='Robot blue body color',
         ),
         DeclareLaunchArgument('cube_count_x', default_value='5',
                               description='Number of cubes along X'),
@@ -670,7 +764,9 @@ def generate_launch_description():
         DeclareLaunchArgument('cube_size', default_value='0.35',
                               description='Cube edge length (m)'),
         DeclareLaunchArgument('cube_sky_block_size', default_value='0.20',
-                              description='cube_sky_block_size edge length (m)'),                    
+                              description='cube_sky_block_size edge length (m)'), 
+        DeclareLaunchArgument('mustika_size', default_value='0.21',
+                              description='mustika_size sphere diameter (m)'),                    
         DeclareLaunchArgument('cube_gap_x', default_value='0.06',
                               description='Gap between neighboring cubes (m) along x axia'),  
         DeclareLaunchArgument('cube_gap_y', default_value='0.15',
@@ -685,12 +781,11 @@ def generate_launch_description():
         gazebo,
         clock_bridge,
         cube_grid,
-        robot1['state_publisher'],
-        robot2['state_publisher'],
+        *[robot['state_publisher'] for robot in robots],
         # Give robot_state_publisher time to publish robot_description before spawn.
         TimerAction(
-            period=3.0,
-            actions=[robot1['spawn'], robot2['spawn']],
+            period=5.0,
+            actions=[robot['spawn'] for robot in robots],
         ),
         *event_handlers,
     ])

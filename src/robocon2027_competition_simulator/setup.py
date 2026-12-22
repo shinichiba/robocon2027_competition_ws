@@ -15,7 +15,7 @@ setup(
     description='Two robot competition simulation', license='Apache-2.0',
     entry_points={'console_scripts': [
         'competition_manager = robocon2027_competition_simulator.competition_manager:main',
-        'robot1_pick_place = robocon2027_competition_simulator.robot1_pick_place:main',
+        'robot_BR_red_pick_place = robocon2027_competition_simulator.robot_BR_red_pick_place:main',
         'odom_tf_splitter = robocon2027_competition_simulator.odom_tf_splitter:main',
         'tf_aggregator = robocon2027_competition_simulator.tf_aggregator:main',
         '1keyboard_control = control.1keyboard_control:main',

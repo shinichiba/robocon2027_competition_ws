@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="competition_robot">
-  <xacro:arg name="prefix" default="robot1/"/>
-  <xacro:arg name="robot_ns" default="robot1"/>
+  <xacro:arg name="prefix" default="robot_BR_red/"/>
+  <xacro:arg name="robot_ns" default="robot_BR_red"/>
   <xacro:arg name="robot_color" default="blue"/>
   <xacro:property name="p" value="$(arg prefix)"/>
   <xacro:property name="body_color" value="$(arg robot_color)"/>
@@ -13,8 +13,8 @@
   <link name="${p}base_footprint"/>
   <link name="${p}base_link">
     <inertial><mass value="18"/><inertia ixx="0.9" ixy="0" ixz="0" iyy="0.9" iyz="0" izz="1.4"/></inertial>
-    <visual><geometry><box size="0.60 0.60 0.16"/></geometry><material name="${body_color}"/></visual>
-    <collision><geometry><box size="0.60 0.60 0.16"/></geometry></collision>
+    <visual><geometry><box size="0.60 0.50 0.16"/></geometry><material name="${body_color}"/></visual>
+    <collision><geometry><box size="0.60 0.50 0.16"/></geometry></collision>
   </link>
   <joint name="${p}base_fixed" type="fixed"><parent link="${p}base_footprint"/><child link="${p}base_link"/><origin xyz="0 0 0.15"/></joint>
 
@@ -31,26 +31,98 @@
   <xacro:wheel n="right_front_wheel" x="0.225" y="-0.275"/>
   <xacro:wheel n="right_rear_wheel" x="-0.225" y="-0.275"/>
 
+  <!-- Cụm nâng hiện tại -->
   <link name="${p}lift_carriage">
     <inertial><mass value="1.2"/><inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.02"/></inertial>
-    <visual><geometry><box size="0.03 0.40 0.1"/></geometry><material name="red"/></visual>
-    <collision><geometry><box size="0.03 0.40 0.1"/></geometry></collision>
+    <visual><geometry><box size="0.1 0.03 0.1"/></geometry><material name="red"/></visual>
+    <collision><geometry><box size="0.1 0.03 0.1"/></geometry></collision>
   </link>
-  <joint name="${p}lift_joint" type="prismatic"><parent link="${p}base_link"/><child link="${p}lift_carriage"/><origin xyz="0.34 0 0.02"/><axis xyz="0 0 1"/><limit lower="-0.2" upper="1.3" effort="120" velocity="0.20"/><dynamics damping="8" friction="2"/></joint>
+  <joint name="${p}lift_joint" type="prismatic">
+    <parent link="${p}base_link"/><child link="${p}lift_carriage"/>
+    <origin xyz="0.15 -0.04 0.45"/><axis xyz="0 0 1"/>
+    <limit lower="-0.2" upper="1.3" effort="120" velocity="0.20"/>
+    <dynamics damping="8" friction="2"/>
+  </joint>
+
+  <!-- Bàn trượt ra/vào theo trục X: hành trình 300 mm -->
+  <link name="${p}slide_stage">
+    <inertial><mass value="0.8"/><inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/></inertial>
+    <visual><geometry><box size="0.5 0.03 0.05"/></geometry><material name="steel"/></visual>
+    <collision><geometry><box size="0.5 0.03 0.05"/></geometry></collision>
+  </link>
+  <joint name="${p}slide_joint" type="prismatic">
+    <parent link="${p}lift_carriage"/><child link="${p}slide_stage"/>
+    <origin xyz="-0.12 0.02 0.00"/><axis xyz="1 0 0"/>
+    <limit lower="0" upper="0.30" effort="180" velocity="0.25"/>
+    <dynamics damping="12" friction="2"/>
+  </joint>
+
+  <!-- Khớp xoay thứ nhất: xoay cụm gắp quanh trục Y (pitch) -->
+  <link name="${p}wrist_pitch_link">
+    <inertial><mass value="0.35"/><inertia ixx="0.004" ixy="0" ixz="0" iyy="0.004" iyz="0" izz="0.004"/></inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.03"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision><geometry><cylinder radius="0.06" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="${p}wrist_pitch_joint" type="revolute">
+    <parent link="${p}slide_stage"/><child link="${p}wrist_pitch_link"/>
+    <origin xyz="0.25 -0.02 0"/><axis xyz="0 1 0"/>
+    <limit lower="-3.14159" upper="3.14159" effort="80" velocity="1.5"/>
+    <dynamics damping="2" friction="0.2"/>
+  </joint>
+
+  <!-- Khớp xoay thứ hai: xoay cụm gắp quanh trục x (roll) -->
+  <link name="${p}wrist_roll_link">
+    <inertial><mass value="0.35"/><inertia ixx="0.004" ixy="0" ixz="0" iyy="0.004" iyz="0" izz="0.004"/></inertial>
+    <visual><geometry><cylinder radius="0.06" length="0.03"/></geometry><material name="steel"/></visual>
+    <collision><geometry><cylinder radius="0.06" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="${p}wrist_roll_joint" type="revolute">
+    <parent link="${p}wrist_pitch_link"/><child link="${p}wrist_roll_link"/>
+    <origin xyz="0.00 0.0 -0.05"/><axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="80" velocity="1.5"/>
+    <dynamics damping="2" friction="0.2"/>
+  </joint>
+
+  <!-- Đế tay gắp gắn sau hai khớp xoay -->
+  <link name="${p}gripper_base">
+    <inertial><mass value="0.5"/><inertia ixx="0.008" ixy="0" ixz="0" iyy="0.008" iyz="0" izz="0.008"/></inertial>
+    <visual><geometry><box size="0.08 0.34 0.03"/></geometry><material name="red"/></visual>
+    <collision><geometry><box size="0.08 0.34 0.03"/></geometry></collision>
+  </link>
+  <joint name="${p}gripper_base_fixed" type="fixed">
+    <parent link="${p}wrist_roll_link"/><child link="${p}gripper_base"/>
+    <origin xyz="0.0 0 -0.03"/>
+  </joint>
 
   <link name="${p}left_finger">
     <inertial><mass value="0.25"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
-    <visual><geometry><box size="0.25 0.025 0.05"/></geometry><material name="blue"/></visual>
-    <collision><geometry><box size="0.25 0.025 0.05"/></geometry></collision>
+    <visual><geometry><box size="0.05 0.020 0.25"/></geometry><material name="blue"/></visual>
+    <collision><geometry><box size="0.05 0.020 0.25"/></geometry></collision>
   </link>
-  <joint name="${p}left_finger_joint" type="prismatic"><parent link="${p}lift_carriage"/><child link="${p}left_finger"/><origin xyz="0.12 0.15 -0.02"/><axis xyz="0 -1 0"/><limit lower="-0.0825" upper="0.0825" effort="150" velocity="0.08"/><dynamics damping="5" friction="1"/></joint>
+  <joint name="${p}left_finger_joint" type="prismatic">
+    <parent link="${p}gripper_base"/><child link="${p}left_finger"/>
+    <origin xyz="0.00 0.15 -0.141"/><axis xyz="0 -1 0"/>
+    <limit lower="-0.0825" upper="0.0825" effort="150" velocity="0.08"/>
+    <dynamics damping="5" friction="1"/>
+  </joint>
 
   <link name="${p}right_finger">
     <inertial><mass value="0.25"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
-    <visual><geometry><box size="0.25 0.025 0.05"/></geometry><material name="blue"/></visual>
-    <collision><geometry><box size="0.25 0.025 0.05"/></geometry></collision>
+    <visual><geometry><box size="0.05 0.020 0.25"/></geometry><material name="blue"/></visual>
+    <collision><geometry><box size="0.05 0.020 0.25"/></geometry></collision>
   </link>
-  <joint name="${p}right_finger_joint" type="prismatic"><parent link="${p}lift_carriage"/><child link="${p}right_finger"/><origin xyz="0.12 -0.15 -0.02"/><axis xyz="0 1 0"/><limit lower="-0.0825" upper="0.0825" effort="150" velocity="0.08"/><dynamics damping="5" friction="1"/></joint>
+  <joint name="${p}right_finger_joint" type="prismatic">
+    <parent link="${p}gripper_base"/><child link="${p}right_finger"/>
+    <origin xyz="0.00 -0.15 -0.141"/><axis xyz="0 1 0"/>
+    <limit lower="-0.0825" upper="0.0825" effort="150" velocity="0.08"/>
+    <dynamics damping="5" friction="1"/>
+  </joint>
 
   <link name="${p}laser_link">
     <inertial><mass value="0.1"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
@@ -109,7 +181,7 @@
   <joint name="${p}camera_fixed" type="fixed">
     <parent link="${p}base_link"/>
     <child link="${p}camera_link"/>
-    <origin xyz="0.20 0 0.35" rpy="0 0 0"/>
+    <origin xyz="0.20 0 0.6" rpy="0 0 0"/>
   </joint>
 
   <gazebo reference="${p}camera_link">
@@ -140,6 +212,9 @@
     </xacro:macro>
     <xacro:wheel_interface n="left_front_wheel"/><xacro:wheel_interface n="left_rear_wheel"/>
     <xacro:wheel_interface n="right_front_wheel"/><xacro:wheel_interface n="right_rear_wheel"/>
+    <joint name="${p}slide_joint"><command_interface name="position"><param name="min">0</param><param name="max">0.30</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="${p}wrist_roll_joint"><command_interface name="position"><param name="min">-3.14159</param><param name="max">3.14159</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="${p}wrist_pitch_joint"><command_interface name="position"><param name="min">-3.14159</param><param name="max">3.14159</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>
     <joint name="${p}lift_joint"><command_interface name="position"><param name="min">-0.2</param><param name="max">1.30</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>
     <joint name="${p}left_finger_joint"><command_interface name="position"><param name="min">-0.0825</param><param name="max">0.0825</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>
     <joint name="${p}right_finger_joint"><command_interface name="position"><param name="min">-0.0825</param><param name="max">0.0825</param></command_interface><state_interface name="position"/><state_interface name="velocity"/></joint>

@@ -4,9 +4,9 @@ amcl:
 bt_navigator:
   ros__parameters:
     use_sim_time: true
-    global_frame: robot2/map
-    robot_base_frame: robot2/base_footprint
-    odom_topic: /robot2/diff_drive_controller/odom
+    global_frame: robot_BR_blue/map
+    robot_base_frame: robot_BR_blue/base_footprint
+    odom_topic: /robot_BR_blue/diff_drive_controller/odom
     bt_loop_duration: 10
     default_server_timeout: 20
 controller_server:
@@ -72,20 +72,20 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: false
     feedback: OPEN_LOOP
-    cmd_vel_in_topic: /robot2/cmd_vel
-    cmd_vel_out_topic: /robot2/diff_drive_controller/cmd_vel
+    cmd_vel_in_topic: /robot_BR_blue/cmd_vel
+    cmd_vel_out_topic: /robot_BR_blue/diff_drive_controller/cmd_vel
     max_velocity: [0.5, 0.0, 1.0]
     min_velocity: [-0.3, 0.0, -1.0]
     max_accel: [0.5, 0.0, 1.0]
     max_decel: [-0.5, 0.0, -1.0]
-    odom_topic: /robot2/diff_drive_controller/odom
+    odom_topic: /robot_BR_blue/diff_drive_controller/odom
     velocity_timeout: 1.0
 local_costmap:
   local_costmap:
     ros__parameters:
       use_sim_time: true
-      global_frame: robot2/odom
-      robot_base_frame: robot2/base_footprint
+      global_frame: robot_BR_blue/odom
+      robot_base_frame: robot_BR_blue/base_footprint
       rolling_window: true
       width: 4.0
       height: 4.0
@@ -99,7 +99,7 @@ local_costmap:
         enabled: true
         observation_sources: scan
         scan:
-          topic: /robot2/scan
+          topic: /robot_BR_blue/scan
           max_obstacle_height: 1.5
           clearing: true
           marking: true
@@ -116,8 +116,8 @@ global_costmap:
   global_costmap:
     ros__parameters:
       use_sim_time: true
-      global_frame: robot2/map
-      robot_base_frame: robot2/base_footprint
+      global_frame: robot_BR_blue/map
+      robot_base_frame: robot_BR_blue/base_footprint
       resolution: 0.05
       track_unknown_space: true
       robot_radius: 0.43
@@ -126,14 +126,14 @@ global_costmap:
       plugins: [static_layer, obstacle_layer, inflation_layer]
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
-        map_topic: /robot2/map
+        map_topic: /robot_BR_blue/map
         map_subscribe_transient_local: true
       obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
         enabled: true
         observation_sources: scan
         scan:
-          topic: /robot2/scan
+          topic: /robot_BR_blue/scan
           max_obstacle_height: 1.5
           clearing: true
           marking: true

@@ -22,27 +22,27 @@ Visualization Manager:
       Show Axes: true
       Show Names: true
     - Class: rviz_default_plugins/RobotModel
-      Name: Robot2 Model
+      Name: robot_BR_blue Model
       Enabled: true
       Description Source: Topic
       Description Topic:
-        Value: /robot2/robot_description
+        Value: /robot_BR_blue/robot_description
       Visual Enabled: true
       Collision Enabled: false
     - Class: rviz_default_plugins/Map
-      Name: Robot2 Map
+      Name: robot_BR_blue Map
       Enabled: true
       Topic:
-        Value: /robot2/map
+        Value: /robot_BR_blue/map
         Reliability Policy: Reliable
         Durability Policy: Transient Local
       Alpha: 0.7
       Color Scheme: map
     - Class: rviz_default_plugins/LaserScan
-      Name: Robot2 Scan
+      Name: robot_BR_blue Scan
       Enabled: true
       Topic:
-        Value: /robot2/scan
+        Value: /robot_BR_blue/scan
         Reliability Policy: Best Effort
         Durability Policy: Volatile
       Size (m): 0.04
@@ -52,7 +52,7 @@ Visualization Manager:
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: robot2/map
+    Fixed Frame: robot_BR_blue/map
     Frame Rate: 30
   Tools:
     - Class: rviz_default_plugins/Interact
@@ -67,4 +67,4 @@ Visualization Manager:
       Focal Point: {X: 0, Y: 0, Z: 0}
       Pitch: 0.785
       Yaw: 0.785
-      Target Frame: robot2/map
+      Target Frame: robot_BR_blue/map

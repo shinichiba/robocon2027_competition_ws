@@ -21,13 +21,13 @@ def generate_launch_description():
     # 2. Khai bao cac tham so launch
     rviz_config = LaunchConfiguration('rviz_config')
 
-    robot1_map_x = LaunchConfiguration('robot1_map_x')
-    robot1_map_y = LaunchConfiguration('robot1_map_y')
-    robot1_map_yaw = LaunchConfiguration('robot1_map_yaw')
+    robot_BR_red_map_x = LaunchConfiguration('robot_BR_red_map_x')
+    robot_BR_red_map_y = LaunchConfiguration('robot_BR_red_map_y')
+    robot_BR_red_map_yaw = LaunchConfiguration('robot_BR_red_map_yaw')
 
-    robot2_map_x = LaunchConfiguration('robot2_map_x')
-    robot2_map_y = LaunchConfiguration('robot2_map_y')
-    robot2_map_yaw = LaunchConfiguration('robot2_map_yaw')
+    robot_BR_blue_map_x = LaunchConfiguration('robot_BR_blue_map_x')
+    robot_BR_blue_map_y = LaunchConfiguration('robot_BR_blue_map_y')
+    robot_BR_blue_map_yaw = LaunchConfiguration('robot_BR_blue_map_yaw')
 
     return LaunchDescription([
 
@@ -38,15 +38,15 @@ def generate_launch_description():
             description='Duong dan file cau hinh RViz2'
         ),
 
-        # 4. Vi tri map robot1 trong he toa do world
-        DeclareLaunchArgument('robot1_map_x', default_value='0.0'),
-        DeclareLaunchArgument('robot1_map_y', default_value='0.0'),
-        DeclareLaunchArgument('robot1_map_yaw', default_value='0.0'),
+        # 4. Vi tri map robot_BR_red trong he toa do world
+        DeclareLaunchArgument('robot_BR_red_map_x', default_value='0.0'),
+        DeclareLaunchArgument('robot_BR_red_map_y', default_value='0.0'),
+        DeclareLaunchArgument('robot_BR_red_map_yaw', default_value='0.0'),
 
-        # 5. Vi tri map robot2 trong he toa do world
-        DeclareLaunchArgument('robot2_map_x', default_value='0.0'),
-        DeclareLaunchArgument('robot2_map_y', default_value='0.0'),
-        DeclareLaunchArgument('robot2_map_yaw', default_value='0.0'),
+        # 5. Vi tri map robot_BR_blue trong he toa do world
+        DeclareLaunchArgument('robot_BR_blue_map_x', default_value='0.0'),
+        DeclareLaunchArgument('robot_BR_blue_map_y', default_value='0.0'),
+        DeclareLaunchArgument('robot_BR_blue_map_yaw', default_value='0.0'),
 
         # 6. Tong hop TF cua hai robot
         Node(
@@ -57,40 +57,40 @@ def generate_launch_description():
             parameters=[{'use_sim_time': True}],
         ),
 
-        # 7. Gan map robot1 vao world
+        # 7. Gan map robot_BR_red vao world
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            name='robot1_map_to_world',
+            name='robot_BR_red_map_to_world',
             output='screen',
             arguments=[
-                '--x', robot1_map_x,
-                '--y', robot1_map_y,
+                '--x', robot_BR_red_map_x,
+                '--y', robot_BR_red_map_y,
                 '--z', '0',
-                '--yaw', robot1_map_yaw,
+                '--yaw', robot_BR_red_map_yaw,
                 '--pitch', '0',
                 '--roll', '0',
                 '--frame-id', 'world',
-                '--child-frame-id', 'robot1/map',
+                '--child-frame-id', 'robot_BR_red/map',
             ],
             parameters=[{'use_sim_time': True}],
         ),
 
-        # 8. Gan map robot2 vao world
+        # 8. Gan map robot_BR_blue vao world
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
-            name='robot2_map_to_world',
+            name='robot_BR_blue_map_to_world',
             output='screen',
             arguments=[
-                '--x', robot2_map_x,
-                '--y', robot2_map_y,
+                '--x', robot_BR_blue_map_x,
+                '--y', robot_BR_blue_map_y,
                 '--z', '0',
-                '--yaw', robot2_map_yaw,
+                '--yaw', robot_BR_blue_map_yaw,
                 '--pitch', '0',
                 '--roll', '0',
                 '--frame-id', 'world',
-                '--child-frame-id', 'robot2/map',
+                '--child-frame-id', 'robot_BR_blue/map',
             ],
             parameters=[{'use_sim_time': True}],
         ),

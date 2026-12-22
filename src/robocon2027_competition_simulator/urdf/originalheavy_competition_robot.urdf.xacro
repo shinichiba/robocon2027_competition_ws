@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="competition_robot">
-  <xacro:arg name="prefix" default="robot1/"/>
-  <xacro:arg name="robot_ns" default="robot1"/>
+  <xacro:arg name="prefix" default="robot_BR_red/"/>
+  <xacro:arg name="robot_ns" default="robot_BR_red"/>
   <xacro:arg name="robot_color" default="blue"/>
   <xacro:property name="p" value="$(arg prefix)"/>
   <xacro:property name="body_color" value="$(arg robot_color)"/>

@@ -32,7 +32,7 @@ class OdomTfSplitter(Node):
 
         self.odom_subscriptions = []
 
-        for robot in ['robot1', 'robot2']:
+        for robot in ['robot_BR_red', 'robot_BR_blue']:
 
             self.tf_publishers[robot] = self.create_publisher(
                 TFMessage,

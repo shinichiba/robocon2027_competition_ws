@@ -22,44 +22,44 @@ Visualization Manager:
       Show Axes: true
       Show Names: true
     - Class: rviz_default_plugins/RobotModel
-      Name: Robot1 Model
+      Name: robot_BR_red Model
       Enabled: true
       Description Source: Topic
       Description Topic:
-        Value: /robot1/robot_description
+        Value: /robot_BR_red/robot_description
       Visual Enabled: true
       Collision Enabled: false
     - Class: rviz_default_plugins/RobotModel
-      Name: Robot2 Model
+      Name: robot_BR_blue Model
       Enabled: true
       Description Source: Topic
       Description Topic:
-        Value: /robot2/robot_description
+        Value: /robot_BR_blue/robot_description
       Visual Enabled: true
       Collision Enabled: false
     - Class: rviz_default_plugins/Map
-      Name: Robot1 Map
+      Name: robot_BR_red Map
       Enabled: true
       Topic:
-        Value: /robot1/map
+        Value: /robot_BR_red/map
         Reliability Policy: Reliable
         Durability Policy: Transient Local
       Alpha: 0.55
       Color Scheme: map
     - Class: rviz_default_plugins/Map
-      Name: Robot2 Map
+      Name: robot_BR_blue Map
       Enabled: true
       Topic:
-        Value: /robot2/map
+        Value: /robot_BR_blue/map
         Reliability Policy: Reliable
         Durability Policy: Transient Local
       Alpha: 0.45
       Color Scheme: costmap
     - Class: rviz_default_plugins/LaserScan
-      Name: Robot1 Scan
+      Name: robot_BR_red Scan
       Enabled: true
       Topic:
-        Value: /robot1/scan
+        Value: /robot_BR_red/scan
         Reliability Policy: Best Effort
         Durability Policy: Volatile
       Size (m): 0.035
@@ -67,10 +67,10 @@ Visualization Manager:
       Color Transformer: FlatColor
       Color: 40; 220; 80
     - Class: rviz_default_plugins/LaserScan
-      Name: Robot2 Scan
+      Name: robot_BR_blue Scan
       Enabled: true
       Topic:
-        Value: /robot2/scan
+        Value: /robot_BR_blue/scan
         Reliability Policy: Best Effort
         Durability Policy: Volatile
       Size (m): 0.035

@@ -57,16 +57,16 @@ Thực hiện lần lượt các bước dưới đây trong **4 terminal riêng
 ros2 launch robocon2027_competition_simulator competition.launch.py start_slam:=false start_navigation:=false
 ```
 
-**Terminal 2 – Khởi động SLAM cho robot1**
+**Terminal 2 – Khởi động SLAM cho robot_BR_red**
 
 ```bash
-ros2 launch robocon2027_competition_simulator mapping_robot1.launch.py
+ros2 launch robocon2027_competition_simulator mapping_robot_BR_red.launch.py
 ```
 
 **Terminal 3 – Mở RViz2**
 
 ```bash
-ros2 launch robocon2027_competition_simulator rviz_robot1.launch.py
+ros2 launch robocon2027_competition_simulator rviz_robot_BR_red.launch.py
 ```
 
 **Terminal 4 – Điều khiển robot bằng bàn phím**
@@ -83,11 +83,11 @@ Sau khi hoàn tất quá trình xây dựng bản đồ, mở một terminal m�
 
 ```bash
 ros2 run nav2_map_server map_saver_cli \
-  -t /robot1/map \
-  -f robot1_map
+  -t /robot_BR_red/map \
+  -f robot_BR_red_map
 ```
 
-Lệnh trên lưu bản đồ với tên `robot1_map` tại thư mục làm việc hiện tại (thường tạo ra hai tệp `robot1_map.yaml` và `robot1_map.pgm`).
+Lệnh trên lưu bản đồ với tên `robot_BR_red_map` tại thư mục làm việc hiện tại (thường tạo ra hai tệp `robot_BR_red_map.yaml` và `robot_BR_red_map.pgm`).
 
 ## Chạy điều hướng bằng bản đồ đã lưu (Nav2)
 
@@ -99,16 +99,16 @@ Sau khi đã tạo và lưu bản đồ, thực hiện lần lượt các bướ
 ros2 launch robocon2027_competition_simulator competition.launch.py start_slam:=false start_navigation:=false
 ```
 
-**Terminal 2 – Khởi động Navigation cho robot1**
+**Terminal 2 – Khởi động Navigation cho robot_BR_red**
 
 ```bash
-ros2 launch robocon2027_competition_simulator navigation_robot1.launch.py
+ros2 launch robocon2027_competition_simulator navigation_robot_BR_red.launch.py
 ```
 
 **Terminal 3 – Mở RViz2**
 
 ```bash
-ros2 launch robocon2027_competition_simulator rviz_robot1.launch.py
+ros2 launch robocon2027_competition_simulator rviz_robot_BR_red.launch.py
 ```
 
 **Terminal 4 – Điều khiển robot bằng bàn phím (nếu cần)**
@@ -120,30 +120,30 @@ ros2 run robocon2027_competition_simulator 1keyboard_control
 **Terminal 5 – Chạy chương trình gắp và đặt vật**
 
 ```bash
-ros2 run robocon2027_competition_simulator robot1_pick_place
+ros2 run robocon2027_competition_simulator robot_BR_red_pick_place
 ```
 
-Trong RViz2, kiểm tra bản đồ và các khung tọa độ của robot. Sử dụng công cụ **2D Goal Pose** để gửi mục tiêu điều hướng nếu cần. Chương trình `robot1_pick_place` thực hiện quy trình gắp và đặt vật theo logic đã được cài đặt trong package.
+Trong RViz2, kiểm tra bản đồ và các khung tọa độ của robot. Sử dụng công cụ **2D Goal Pose** để gửi mục tiêu điều hướng nếu cần. Chương trình `robot_BR_red_pick_place` thực hiện quy trình gắp và đặt vật theo logic đã được cài đặt trong package.
 
-> **Lưu ý:** Phần điều hướng sử dụng bản đồ đã lưu cần được cấu hình để `navigation_robot1.launch.py` nạp đúng tệp `robot1_map.yaml`. Đặt tệp bản đồ tại đúng vị trí mà launch file đang tham chiếu, hoặc cập nhật đường dẫn trong cấu hình Navigation. Nếu bản đồ không hiển thị trong RViz2, kiểm tra lại đường dẫn bản đồ, topic `/robot1/map` và các khung TF.
+> **Lưu ý:** Phần điều hướng sử dụng bản đồ đã lưu cần được cấu hình để `navigation_robot_BR_red.launch.py` nạp đúng tệp `robot_BR_red_map.yaml`. Đặt tệp bản đồ tại đúng vị trí mà launch file đang tham chiếu, hoặc cập nhật đường dẫn trong cấu hình Navigation. Nếu bản đồ không hiển thị trong RViz2, kiểm tra lại đường dẫn bản đồ, topic `/robot_BR_red/map` và các khung TF.
 
 ## Validate
 
 ```bash
 ros2 node list
-ros2 topic list | grep -E 'robot1|robot2|clock'
-ros2 topic echo /robot1/scan
-ros2 topic echo /robot2/scan
-ros2 control list_controllers -c /robot1/controller_manager
-ros2 control list_controllers -c /robot2/controller_manager
-ros2 run tf2_ros tf2_echo robot1/odom robot1/base_link
-ros2 run tf2_ros tf2_echo robot2/odom robot2/base_link
+ros2 topic list | grep -E 'robot_BR_red|robot_BR_blue|clock'
+ros2 topic echo /robot_BR_red/scan
+ros2 topic echo /robot_BR_blue/scan
+ros2 control list_controllers -c /robot_BR_red/controller_manager
+ros2 control list_controllers -c /robot_BR_blue/controller_manager
+ros2 run tf2_ros tf2_echo robot_BR_red/odom robot_BR_red/base_link
+ros2 run tf2_ros tf2_echo robot_BR_blue/odom robot_BR_blue/base_link
 ```
 
 Drive test (TwistStamped):
 
 ```bash
-ros2 topic pub --rate 10 /robot1/diff_drive_controller/cmd_vel \
+ros2 topic pub --rate 10 /robot_BR_red/diff_drive_controller/cmd_vel \
   geometry_msgs/msg/TwistStamped \
   "{header: {stamp: {sec: 0, nanosec: 0}}, twist: {linear: {x: 0.15}, angular: {z: 0.0}}}"
 ```
@@ -151,9 +151,9 @@ ros2 topic pub --rate 10 /robot1/diff_drive_controller/cmd_vel \
 Lift and gripper commands:
 
 ```bash
-ros2 topic pub --once /robot1/lift_position_controller/commands \
+ros2 topic pub --once /robot_BR_red/lift_position_controller/commands \
   std_msgs/msg/Float64MultiArray "{data: [0.20]}"
-ros2 topic pub --once /robot1/gripper_position_controller/commands \
+ros2 topic pub --once /robot_BR_red/gripper_position_controller/commands \
   std_msgs/msg/Float64MultiArray "{data: [0.15, 0.15]}"
 ```
 
@@ -172,8 +172,8 @@ After independently verifying that a cube has been stably stacked, a strategy
 may report its unique ID:
 
 ```bash
-ros2 topic pub --once /competition/robot1/placed_block std_msgs/msg/String "{data: 'cube_r1_01'}"
-ros2 topic pub --once /competition/robot2/placed_block std_msgs/msg/String "{data: 'cube_r2_01'}"
+ros2 topic pub --once /competition/robot_BR_red/placed_block std_msgs/msg/String "{data: 'cube_r1_01'}"
+ros2 topic pub --once /competition/robot_BR_blue/placed_block std_msgs/msg/String "{data: 'cube_r2_01'}"
 ros2 topic echo /competition/scoreboard
 ```
 

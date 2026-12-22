@@ -14,19 +14,19 @@ class CompetitionManager(Node):
         self.points = int(self.get_parameter('points_per_cube').value)
         self.running = False
         self.started = None
-        self.blocks = {'robot1': set(), 'robot2': set()}
+        self.blocks = {'robot_BR_red': set(), 'robot_BR_blue': set()}
         self.pub = self.create_publisher(String, '/competition/scoreboard', 10)
-        self.create_subscription(String, '/competition/robot1/placed_block',
-                                  lambda m: self.record('robot1', m.data), 10)
-        self.create_subscription(String, '/competition/robot2/placed_block',
-                                  lambda m: self.record('robot2', m.data), 10)
+        self.create_subscription(String, '/competition/robot_BR_red/placed_block',
+                                  lambda m: self.record('robot_BR_red', m.data), 10)
+        self.create_subscription(String, '/competition/robot_BR_blue/placed_block',
+                                  lambda m: self.record('robot_BR_blue', m.data), 10)
         self.create_service(Trigger, '/competition/start', self.start)
         self.create_service(Trigger, '/competition/stop', self.stop)
         self.timer = self.create_timer(0.2, self.tick)
         self.get_logger().info('Ready. Call /competition/start.')
 
     def start(self, req, res):
-        self.blocks = {'robot1': set(), 'robot2': set()}
+        self.blocks = {'robot_BR_red': set(), 'robot_BR_blue': set()}
         self.started = time.monotonic()
         self.running = True
         res.success, res.message = True, 'Match started; scores reset.'
@@ -50,10 +50,10 @@ class CompetitionManager(Node):
             'running': self.running,
             'elapsed_sec': round(elapsed, 1),
             'remaining_sec': max(0.0, round(self.duration - elapsed, 1)),
-            'robot1': {'blocks': sorted(self.blocks['robot1']),
-                       'score': len(self.blocks['robot1']) * self.points},
-            'robot2': {'blocks': sorted(self.blocks['robot2']),
-                       'score': len(self.blocks['robot2']) * self.points},
+            'robot_BR_red': {'blocks': sorted(self.blocks['robot_BR_red']),
+                       'score': len(self.blocks['robot_BR_red']) * self.points},
+            'robot_BR_blue': {'blocks': sorted(self.blocks['robot_BR_blue']),
+                       'score': len(self.blocks['robot_BR_blue']) * self.points},
             'verification': 'strategy-reported; not independently checked in Gazebo'
         }
         msg = String()

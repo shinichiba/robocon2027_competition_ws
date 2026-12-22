@@ -36,14 +36,14 @@ class SkidSteerController(Node):
         # Subscribe cmd_vel (TwistStamped)
         self.subscription = self.create_subscription(
             TwistStamped,
-            '/robot1/diff_drive_controller/cmd_vel',
+            '/robot_BR_red/diff_drive_controller/cmd_vel',
             self.cmd_vel_callback,
             10
         )
         # Publish wheel velocity commands
         self.publisher = self.create_publisher(
             Float64MultiArray,
-            '/robot1/wheel_velocity_controller/commands',
+            '/robot_BR_red/wheel_velocity_controller/commands',
             10
         )
 
@@ -60,11 +60,11 @@ class SkidSteerController(Node):
         )
 
         self.get_logger().info(
-            'Subscribing: /robot1/diff_drive_controller/cmd_vel'
+            'Subscribing: /robot_BR_red/diff_drive_controller/cmd_vel'
         )
 
         self.get_logger().info(
-            'Publishing: /robot1/wheel_velocity_controller/commands'
+            'Publishing: /robot_BR_red/wheel_velocity_controller/commands'
         )
     def cmd_vel_callback(self, msg):
 

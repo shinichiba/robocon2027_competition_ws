@@ -1,4 +1,4 @@
-image: robot1_map.pgm
+image: robot_BR_red_map.pgm
 mode: trinary
 resolution: 0.123
 origin: [-4.797, -4.982, 0.0]

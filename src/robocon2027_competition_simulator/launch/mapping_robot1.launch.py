@@ -28,7 +28,7 @@ def generate_launch_description():
         package='slam_toolbox',
         executable='async_slam_toolbox_node',
         name='slam_toolbox',
-        namespace='robot1',
+        namespace='robot_BR_red',
         output='screen',
         parameters=[
             slam_params_file,
@@ -38,10 +38,10 @@ def generate_launch_description():
                 'use_lifecycle_manager': False,
                 'min_laser_range': 0.30,
                 'max_laser_range': 8.0,
-                'map_frame': 'robot1/map',
-                'odom_frame': 'robot1/odom',
-                'base_frame': 'robot1/base_footprint',
-                'scan_topic': '/robot1/scan',
+                'map_frame': 'robot_BR_red/map',
+                'odom_frame': 'robot_BR_red/odom',
+                'base_frame': 'robot_BR_red/base_footprint',
+                'scan_topic': '/robot_BR_red/scan',
             },
         ],
         remappings=[

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Autonomous one-block pick-and-place for robot1 (ROS 2 Lyrical + Nav2).
+Autonomous one-block pick-and-place for robot_BR_red (ROS 2 Lyrical + Nav2).
 
 IMPORTANT:
 - Uses Nav2 NavigateToPose and ros2_control ForwardCommandController topics.
-- Reads /robot1/joint_states to verify that lift/fingers reached commanded positions.
+- Reads /robot_BR_red/joint_states to verify that lift/fingers reached commanded positions.
 - Joint position alone does NOT prove that a cube is physically held. For reliable
   grasp confirmation, publish std_msgs/Bool on grasp_state_topic from a Gazebo
   contact sensor / attachment detector and set require_grasp_sensor:=true.
@@ -45,21 +45,21 @@ class Phase(Enum):
     FAILED = auto()
 
 
-class Robot1PickPlace(Node):
+class robot_BR_redPickPlace(Node):
     def __init__(self):
-        super().__init__('robot1_pick_place')
+        super().__init__('robot_BR_red_pick_place')
 
         # Robot / navigation
-        self.declare_parameter('robot_ns', 'robot1')
-        self.declare_parameter('map_frame', 'robot1/map')
-        self.declare_parameter('nav_action', '/robot1/navigate_to_pose')
-        self.declare_parameter('initialpose_topic', '/robot1/initialpose')
-        self.declare_parameter('joint_states_topic', '/robot1/joint_states')
+        self.declare_parameter('robot_ns', 'robot_BR_red')
+        self.declare_parameter('map_frame', 'robot_BR_red/map')
+        self.declare_parameter('nav_action', '/robot_BR_red/navigate_to_pose')
+        self.declare_parameter('initialpose_topic', '/robot_BR_red/initialpose')
+        self.declare_parameter('joint_states_topic', '/robot_BR_red/joint_states')
         self.declare_parameter('lift_topic',
-                               '/robot1/lift_position_controller/commands')
+                               '/robot_BR_red/lift_position_controller/commands')
         self.declare_parameter('gripper_topic',
-                               '/robot1/gripper_position_controller/commands')
-        # Initial pose assumptions (điều chỉnh cho khớp với vị trí spawn của robot1)
+                               '/robot_BR_red/gripper_position_controller/commands')
+        # Initial pose assumptions (điều chỉnh cho khớp với vị trí spawn của robot_BR_red)
         self.declare_parameter('send_init_pose', True)
         self.declare_parameter('init_x', -4.5)
         self.declare_parameter('init_y', -4.5)
@@ -150,7 +150,7 @@ class Robot1PickPlace(Node):
 
         self.timer = self.create_timer(0.10, self.control_loop)
         self.get_logger().info(
-            'Robot1 pick-and-place node đã khởi động. Chờ Nav2, controller và joint_states...')
+            'robot_BR_red pick-and-place node đã khởi động. Chờ Nav2, controller và joint_states...')
 
     def now_sec(self):
         return self.get_clock().now().nanoseconds / 1e9
@@ -481,7 +481,7 @@ def main(args=None):
     rclpy.init(args=args)
     node = None
     try:
-        node = Robot1PickPlace()
+        node = robot_BR_redPickPlace()
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
@@ -489,7 +489,7 @@ def main(args=None):
         if node is not None:
             node.get_logger().fatal(str(exc))
         else:
-            print(f'Không thể khởi tạo robot1_pick_place: {exc}')
+            print(f'Không thể khởi tạo robot_BR_red_pick_place: {exc}')
     finally:
         if node is not None:
             node.destroy_node()

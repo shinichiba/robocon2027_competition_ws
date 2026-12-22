@@ -21,13 +21,13 @@ def generate_launch_description():
     default_map = os.path.join(
         package_share,
         'robot_maps',
-        'robot1_map.yaml'
+        'robot_BR_red_map.yaml'
     )
 
     nav2_params = os.path.join(
         package_share,
         'config',
-        'nav2_robot1.yaml'
+        'nav2_robot_BR_red.yaml'
     )
 
     map_file = LaunchConfiguration('map')
@@ -43,7 +43,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(bringup_launch_file),
 
         launch_arguments={
-            'namespace': 'robot1',
+            'namespace': 'robot_BR_red',
             'map': map_file,
             'use_sim_time': 'True',
             'autostart': 'True',

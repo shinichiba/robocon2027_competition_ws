@@ -12,16 +12,16 @@
     ros__parameters:
       type: forward_command_controller/ForwardCommandController
       joints:
-        - robot1/left_front_wheel_joint
-        - robot1/left_rear_wheel_joint
-        - robot1/right_front_wheel_joint
-        - robot1/right_rear_wheel_joint
+        - robot_TR_red/left_front_wheel_joint
+        - robot_TR_red/left_rear_wheel_joint
+        - robot_TR_red/right_front_wheel_joint
+        - robot_TR_red/right_rear_wheel_joint
       interface_name: velocity
   diff_drive_controller:
     ros__parameters:
       type: diff_drive_controller/DiffDriveController
-      left_wheel_names: [robot1/left_front_wheel_joint, robot1/left_rear_wheel_joint]
-      right_wheel_names: [robot1/right_front_wheel_joint, robot1/right_rear_wheel_joint]
+      left_wheel_names: [robot_TR_red/left_front_wheel_joint, robot_TR_red/left_rear_wheel_joint]
+      right_wheel_names: [robot_TR_red/right_front_wheel_joint, robot_TR_red/right_rear_wheel_joint]
       wheel_separation: 0.825
       wheel_radius: 0.075
       position_feedback: true
@@ -42,14 +42,31 @@
   lift_position_controller:
     ros__parameters:
       type: forward_command_controller/ForwardCommandController
-      joints: [robot1/lift_joint]
+      joints: [robot_TR_red/lift_joint]
       interface_name: position
 
   gripper_position_controller:
     ros__parameters:
       type: forward_command_controller/ForwardCommandController
-      joints: [robot1/left_finger_joint, robot1/right_finger_joint]
+      joints: [robot_TR_red/left_finger_joint, robot_TR_red/right_finger_joint]
       interface_name: position
 
+  slide_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_red/slide_joint]
+      interface_name: position
+
+  wrist_roll_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_red/wrist_roll_joint]
+      interface_name: position
+
+  wrist_pitch_position_controller:
+    ros__parameters:
+      type: forward_command_controller/ForwardCommandController
+      joints: [robot_TR_red/wrist_pitch_joint]
+      interface_name: position
 
 
