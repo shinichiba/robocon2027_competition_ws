@@ -1,4 +1,22 @@
 Cách tạo mô phỏng này:  [Howtodothis.md](Howtodothis.md)
+Hướng dẫn thi đấu  mô phỏng :
+Có 3 máy tính kết nối chung Hub mạng Lab có dây đảm bảo kết nối ổn định. 
+Máy master chạy mô phỏng trên máy 1:
+ros2 launch robocon2027_competition_simulator competition.launch.py 
+Team Blue chạy trên máy 2
+  Vào thư mục: src/robocon2027_competition_simulator
+  /control/
+  Mở terminal 1 chạy điều khiển robot bằng tay: 
+  python3 robot_keyboard_control_updated.py --robot robot_TR_blue
+  Mở terminal 2 chạy điều khiển robot tự động: (Tự code) 
+Team Red chạy trên máy 3
+  Vào thư mục: src/robocon2027_competition_simulator
+  /control/
+  Mở terminal 1 chạy điều khiển robot bằng tay: 
+  python3 robot_keyboard_control_updated.py --robot robot_TR_red
+  Mở terminal 2 chạy điều khiển robot tự động: (Tự code) 
+
+
 <img width="1818" height="970" alt="image" src="https://github.com/user-attachments/assets/1b4324a2-b4d9-446e-ab46-2c50d7c244ee" />
 
 # Two-robot competition simulation — ROS 2 Lyrical / Gazebo Sim Jetty
