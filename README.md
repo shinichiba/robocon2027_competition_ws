@@ -8,15 +8,82 @@ Team Blue chạy trên máy 2
   Vào thư mục: src/robocon2027_competition_simulator
   /control/
   Mở terminal 1 chạy điều khiển robot bằng tay: 
-  python3 robot_keyboard_control_updated.py --robot robot_TR_blue
+  python3 robot_keyboard_control.py --robot robot_TR_blue
   Mở terminal 2 chạy điều khiển robot tự động: (Tự code) 
 Team Red chạy trên máy 3
   Vào thư mục: src/robocon2027_competition_simulator
   /control/
   Mở terminal 1 chạy điều khiển robot bằng tay: 
-  python3 robot_keyboard_control_updated.py --robot robot_TR_red
+  python3 robot_keyboard_control.py --robot robot_TR_red
   Mở terminal 2 chạy điều khiển robot tự động: (Tự code) 
 ```
+```Hướng dẫn kết nối 2 máy giao tiếp qua Ros2 
+1. Cai đặt rmw_cyclonedds:
+sudo apt update && sudo apt install -y ros-lyrical-rmw-cyclonedds-cpp
+
+2. Tim lan nanme:
+echo "===== NETWORK ====="
+ip -br addr
+Vi du: 
+lo               UNKNOWN
+enp3s0           UP       192.168.10.10/24
+wlp2s0           UP       192.168.1.105/24
+
+3. Chay cau hinh : 
+mkdir -p ~/.ros
+
+cat > ~/.ros/cyclonedds.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface
+          name="enp0s31f6"
+          priority="default"
+          multicast="default"/>
+      </Interfaces>
+      <AllowMulticast>spdp</AllowMulticast>
+    </General>
+  </Domain>
+</CycloneDDS>
+EOF
+
+4. Sửa biến môi trường: 
+cat >> ~/.bashrc <<'EOF'
+
+# ===== ROS2 LYRICAL LAN =====
+source /opt/ros/lyrical/setup.bash
+
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=27
+export ROS_LOCALHOST_ONLY=0
+
+export CYCLONEDDS_URI=file:///home/bblab2604/.ros/cyclonedds.xml
+EOF
+
+source ~/.bashrc
+
+Kiểm tra nano ~/.bashrc
+5. Test trên máy 1 : 
+echo $ROS_DOMAIN_ID
+echo $ROS_DISTRO
+echo $RMW_IMPLEMENTATION
+
+ros2 run demo_nodes_cpp talker
+trên máy 2 chạy:
+echo $ROS_DOMAIN_ID
+echo $ROS_DISTRO
+echo $RMW_IMPLEMENTATION
+
+ros2 run demo_nodes_cpp listener
+
+6. Nếu lỗi thì Mở cổng trên máy 1: chỉ cho phép máy 2 ip from 192.168.0.100  chạy: 
+sudo ufw allow in on enp0s31f6 \
+from 192.168.0.100 \
+to any proto udp
+
+
 
 <img width="1818" height="970" alt="image" src="https://github.com/user-attachments/assets/1b4324a2-b4d9-446e-ab46-2c50d7c244ee" />
 
