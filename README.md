@@ -3,6 +3,10 @@ Cách tạo mô phỏng này:  [Howtodothis.md](Howtodothis.md)
 ```Hướng dẫn thi đấu  mô phỏng :
 Có 3 máy tính kết nối chung Hub mạng Lab có dây đảm bảo kết nối ổn định. 
 Máy master chạy mô phỏng trên máy 1:
+source  install/setup.bash
+ros2 launch robocon2027_competition_simulator arena.launch.py gz_ip:=127.0.0.1  gz_partition:=robocon2027
+ros2 launch robocon2027_competition_simulator red_team.launch.py   gz_ip:=127.0.0.1 gz_partition:=robocon2027
+ros2 launch robocon2027_competition_simulator blue_team.launch.py gz_partition:=robocon2027
 ros2 launch robocon2027_competition_simulator competition.launch.py 
 Team Blue chạy trên máy 2
   Vào thư mục: src/robocon2027_competition_simulator
