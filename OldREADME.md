@@ -1,4 +1,36 @@
 ```
+Terminal 1 trên máy 192.168.0.100:
+source /opt/ros/lyrical/setup.bash
+source ~/Downloads/robocon2027_competition_ws/install/setup.bash
+
+export ROS_DOMAIN_ID=27
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+# Gazebo Transport
+export GZ_IP=192.168.0.100
+export GZ_PARTITION=robocon2027
+
+ros2 launch robocon2027_competition_simulator arena.launch.py \
+    gz_ip:=192.168.0.100 \
+    gz_partition:=robocon2027
+
+Terminal 1 trên máy 192.168.0.101:
+source /opt/ros/lyrical/setup.bash
+source ~/Downloads/robocon2027_competition_ws/install/setup.bash
+
+export ROS_DOMAIN_ID=27
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+# Gazebo Transport
+export GZ_IP=192.168.0.101
+export GZ_PARTITION=robocon2027
+
+ros2 launch robocon2027_competition_simulator red_team.launch.py \
+    gz_ip:=192.168.0.101 \
+    gz_partition:=robocon2027
+    
 Terminal 1
 bblab2604@bblab2604:~/Downloads/robocon2027_competition_ws$ source /opt/ros/lyrical/setup.bash
 export ROS_DOMAIN_ID=27
