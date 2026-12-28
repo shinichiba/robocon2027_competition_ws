@@ -1,3 +1,13 @@
+Terminal 1
+bblab2604@bblab2604:~/Downloads/robocon2027_competition_ws$ source /opt/ros/lyrical/setup.bash
+export ROS_DOMAIN_ID=27
+export ROS_LOCALHOST_ONLY=1
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+bblab2604@bblab2604:~/Downloads/robocon2027_competition_ws$ ros2 launch robocon2027_competition_simulator arena.launch.py gz_ip:=127.0.0.1  gz_partition:=robocon2027
+
+Terminal 2
+bblab2604@bblab2604:~/Downloads/robocon2027_competition_ws$ ros2 launch robocon2027_competition_simulator red_team.launch.py   gz_ip:=127.0.0.1 gz_partition:=robocon2027
+
 # Two-robot competition simulation — ROS 2 Lyrical / Gazebo Sim Jetty
 
 Reference workspace for an 11 m × 11 m arena, two 600 mm skid-steer robots,
